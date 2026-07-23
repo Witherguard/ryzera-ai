@@ -67,7 +67,6 @@
         <div class="tower tower-two"><span>Leads</span><i></i></div>
         <div class="tower tower-three"><span>Bookings</span><i></i></div>
         <div class="signal-card signal-top"><b>08:42</b><span>New inquiry organized</span></div>
-        <div class="signal-card signal-bottom"><i></i><span>Human review ready</span></div>
         <div class="scene-caption"><span>01</span> A clearer path from inquiry to action</div>
       </div>
     </section>
@@ -154,14 +153,23 @@
             <div class="guardrail"><b>Built-in boundary</b><span data-demo-guardrail>No automatic price quote or guaranteed schedule.</span></div>
           </div>
           <div class="workflow-window">
-            <div class="window-bar"><i></i><i></i><i></i><span>Live workflow preview</span></div>
+            <div class="window-bar"><i></i><i></i><i></i><span>Interactive workflow</span></div>
             <div class="workflow-stack" data-demo-steps>
-              <div class="workflow-step"><span>01</span><b>Validate request</b><i aria-hidden="true">↓</i></div>
-              <div class="workflow-step"><span>02</span><b>Organize lead</b><i aria-hidden="true">↓</i></div>
-              <div class="workflow-step"><span>03</span><b>Alert owner</b><i aria-hidden="true">↓</i></div>
-              <div class="workflow-step"><span>04</span><b>Confirm receipt</b><i aria-hidden="true">✓</i></div>
+              <div class="workflow-step"><span>01</span><b>Validate request</b><i aria-hidden="true">○</i></div>
+              <div class="workflow-step"><span>02</span><b>Organize lead</b><i aria-hidden="true">○</i></div>
+              <div class="workflow-step"><span>03</span><b>Alert owner</b><i aria-hidden="true">○</i></div>
+              <div class="workflow-step"><span>04</span><b>Confirm receipt</b><i aria-hidden="true">○</i></div>
             </div>
-            <div class="window-status"><i></i> Test environment · no real customer data</div>
+            <div class="demo-runner">
+              <div class="demo-progress" role="status" aria-live="polite">
+                <i aria-hidden="true"></i>
+                <span id="demo-status">Ready · fictional data only</span>
+              </div>
+              <div class="demo-actions">
+                <button type="button" class="demo-run" id="run-demo">Run demonstration <span aria-hidden="true">→</span></button>
+                <button type="button" class="demo-reset" id="reset-demo" hidden>Reset</button>
+              </div>
+            </div>
           </div>
         </article>
       </section>
