@@ -46,30 +46,21 @@ menuButton.addEventListener("click", () => {
 
 siteNav.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
 
-const demoButtons = document.querySelectorAll("[data-demo]");
+const demoButtons = [...document.querySelectorAll("[data-demo]")];
 const demoBusiness = document.querySelector("[data-demo-business]");
 const demoTitle = document.querySelector("[data-demo-title]");
 const demoStory = document.querySelector("[data-demo-story]");
 const demoMetric = document.querySelector("[data-demo-metric]");
 const demoGuardrail = document.querySelector("[data-demo-guardrail]");
 const demoSteps = document.querySelector("[data-demo-steps]");
+const demoProgress = document.querySelector(".demo-progress");
+const demoStatus = document.querySelector("#demo-status");
+const runDemoButton = document.querySelector("#run-demo");
+const resetDemoButton = document.querySelector("#reset-demo");
+let activeDemoId = "home-services";
+let demoRunToken = 0;
 
-function selectDemo(id) {
-  const demo = demos[id];
-  if (!demo) return;
-
-  demoButtons.forEach((button) => {
-    const active = button.dataset.demo === id;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-selected", String(active));
-  });
-
-  demoBusiness.textContent = demo.business;
-  demoTitle.textContent = demo.title;
-  demoStory.textContent = demo.story;
-  demoMetric.textContent = demo.metric;
-  demoGuardrail.textContent = demo.guardrail;
-
+function renderDemoSteps(demo) {
   const stepNodes = demo.steps.map((step, index) => {
     const row = document.createElement("div");
     row.className = "workflow-step";
@@ -82,7 +73,7 @@ function selectDemo(id) {
 
     const marker = document.createElement("i");
     marker.setAttribute("aria-hidden", "true");
-    marker.textContent = index === demo.steps.length - 1 ? "✓" : "↓";
+    marker.textContent = "○";
 
     row.append(number, label, marker);
     return row;
@@ -91,9 +82,98 @@ function selectDemo(id) {
   demoSteps.replaceChildren(...stepNodes);
 }
 
-demoButtons.forEach((button) => {
+function resetDemoRunner() {
+  demoRunToken += 1;
+  renderDemoSteps(demos[activeDemoId]);
+  demoSteps.setAttribute("aria-busy", "false");
+  demoProgress.classList.remove("is-running", "is-complete");
+  demoStatus.textContent = "Ready · fictional data only";
+  runDemoButton.disabled = false;
+  runDemoButton.firstChild.textContent = "Run demonstration ";
+  resetDemoButton.hidden = true;
+}
+
+function selectDemo(id) {
+  const demo = demos[id];
+  if (!demo) return;
+  activeDemoId = id;
+
+  demoButtons.forEach((button) => {
+    const active = button.dataset.demo === id;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+    button.tabIndex = active ? 0 : -1;
+  });
+
+  demoBusiness.textContent = demo.business;
+  demoTitle.textContent = demo.title;
+  demoStory.textContent = demo.story;
+  demoMetric.textContent = demo.metric;
+  demoGuardrail.textContent = demo.guardrail;
+  resetDemoRunner();
+}
+
+function wait(milliseconds) {
+  return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+}
+
+async function runDemonstration() {
+  const demo = demos[activeDemoId];
+  const token = ++demoRunToken;
+  const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 100 : 650;
+
+  renderDemoSteps(demo);
+  demoSteps.setAttribute("aria-busy", "true");
+  const rows = [...demoSteps.children];
+  runDemoButton.disabled = true;
+  runDemoButton.firstChild.textContent = "Running workflow... ";
+  resetDemoButton.hidden = false;
+  demoProgress.classList.add("is-running");
+  demoProgress.classList.remove("is-complete");
+
+  for (let index = 0; index < rows.length; index += 1) {
+    if (token !== demoRunToken) return;
+    const row = rows[index];
+    const marker = row.querySelector("i");
+    row.classList.add("is-running");
+    marker.textContent = "…";
+    demoStatus.textContent = `Step ${index + 1} of ${rows.length} · ${demo.steps[index]}`;
+
+    await wait(delay);
+    if (token !== demoRunToken) return;
+
+    row.classList.remove("is-running");
+    row.classList.add("is-done");
+    marker.textContent = "✓";
+  }
+
+  demoProgress.classList.remove("is-running");
+  demoProgress.classList.add("is-complete");
+  demoSteps.setAttribute("aria-busy", "false");
+  demoStatus.textContent = `Complete · ${demo.metric}`;
+  runDemoButton.disabled = false;
+  runDemoButton.firstChild.textContent = "Run again ";
+}
+
+demoButtons.forEach((button, index) => {
   button.addEventListener("click", () => selectDemo(button.dataset.demo));
+  button.addEventListener("keydown", (event) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    const direction = event.key === "ArrowRight" ? 1 : -1;
+    const nextIndex = (index + direction + demoButtons.length) % demoButtons.length;
+    demoButtons[nextIndex].focus();
+    selectDemo(demoButtons[nextIndex].dataset.demo);
+  });
 });
+
+runDemoButton.addEventListener("click", runDemonstration);
+resetDemoButton.addEventListener("click", () => {
+  resetDemoRunner();
+  runDemoButton.focus();
+});
+
+selectDemo(activeDemoId);
 
 const reviewForm = document.querySelector("#review-form");
 const formError = document.querySelector("#form-error");

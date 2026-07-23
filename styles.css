@@ -229,8 +229,6 @@ button { color: inherit; }
 .signal-top { top: 86px; right: 2%; width: 175px; padding: 13px; }
 .signal-top b { display: block; font-family: var(--serif); font-size: 27px; font-weight: 400; letter-spacing: -.05em; }
 .signal-top span { font-size: 9px; color: #60645f; text-transform: uppercase; letter-spacing: .08em; }
-.signal-bottom { bottom: 62px; left: 15%; padding: 12px 16px; display: flex; align-items: center; gap: 9px; font-size: 10px; animation-delay: -2.6s; }
-.signal-bottom i { width: 7px; height: 7px; border-radius: 50%; background: #32a96b; box-shadow: 0 0 0 4px rgba(50,169,107,.12); }
 @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 .scene-caption { position: absolute; left: 2%; bottom: 0; right: 2%; padding-top: 15px; border-top: 1px solid rgba(255,255,255,.1); color: #858a85; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
 .scene-caption span { color: var(--lime); margin-right: 12px; }
@@ -303,12 +301,29 @@ button { color: inherit; }
 .window-bar i:first-child { background: var(--lime); }
 .window-bar span { margin-left: auto; font-size: 9px; color: #767c77; text-transform: uppercase; letter-spacing: .1em; }
 .workflow-stack { padding: 28px; }
-.workflow-step { min-height: 68px; border: 1px solid #303532; background: #181b19; margin-bottom: 9px; padding: 0 18px; display: grid; grid-template-columns: 45px 1fr auto; align-items: center; border-radius: 6px; }
+.workflow-step { min-height: 68px; border: 1px solid #303532; background: #181b19; margin-bottom: 9px; padding: 0 18px; display: grid; grid-template-columns: 45px 1fr auto; align-items: center; border-radius: 8px; transition: border-color .22s, background .22s, transform .22s, opacity .22s; }
 .workflow-step span { font-size: 9px; color: #737974; }
 .workflow-step b { font-family: var(--serif); font-weight: 400; font-size: 21px; }
-.workflow-step i { font-style: normal; color: var(--lime); font-size: 12px; }
-.window-status { background: #0d0f0e; border-top: 1px solid #282c29; min-height: 43px; display: flex; align-items: center; justify-content: center; color: #707671; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
-.window-status i { width: 5px; height: 5px; border-radius: 50%; background: #32a96b; margin-right: 8px; }
+.workflow-step i { font-style: normal; color: #66706a; font-size: 14px; }
+.workflow-step.is-running { border-color: rgba(216,255,79,.65); background: #20251f; transform: translateX(4px); }
+.workflow-step.is-running span, .workflow-step.is-running i { color: var(--lime); }
+.workflow-step.is-done { border-color: rgba(50,169,107,.42); background: #18221d; }
+.workflow-step.is-done span { color: #80c7a1; }
+.workflow-step.is-done i { color: #5ed58e; }
+.demo-runner { border-top: 1px solid #282c29; background: #0d0f0e; padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.demo-progress { min-height: 34px; display: flex; align-items: center; color: #8a918c; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+.demo-progress i { width: 6px; height: 6px; border-radius: 50%; background: #68706b; margin-right: 9px; transition: background .2s, box-shadow .2s; }
+.demo-progress.is-running i { background: var(--lime); box-shadow: 0 0 0 4px rgba(216,255,79,.1); animation: statusPulse 1s ease-in-out infinite; }
+.demo-progress.is-complete i { background: #5ed58e; box-shadow: 0 0 0 4px rgba(94,213,142,.1); }
+.demo-actions { display: flex; gap: 8px; align-items: center; flex: 0 0 auto; }
+.demo-actions button { min-height: 36px; border-radius: 7px; padding: 0 12px; cursor: pointer; font-size: 10px; font-weight: 750; transition: background .2s, color .2s, border-color .2s; }
+.demo-run { border: 1px solid var(--lime); background: var(--lime); color: var(--ink); }
+.demo-run span { margin-left: 16px; }
+.demo-run:hover, .demo-run:focus-visible { background: white; border-color: white; outline: none; }
+.demo-run:disabled { cursor: wait; opacity: .68; }
+.demo-reset { border: 1px solid #3a403c; background: transparent; color: #a6ada8; }
+.demo-reset:hover, .demo-reset:focus-visible { border-color: #777f79; color: white; outline: none; }
+@keyframes statusPulse { 50% { opacity: .45; } }
 
 .process-section { background: #171a18; color: white; display: grid; grid-template-columns: .8fr 1.2fr; gap: 10vw; }
 .process-intro { position: sticky; top: 115px; align-self: start; }
@@ -444,7 +459,6 @@ footer { background: #080a09; color: white; padding: 75px max(5vw, calc((100vw -
   .sun-orbit { width: 250px; height: 250px; }
   .tower { bottom: 40px; }
   .signal-top { width: 145px; top: 28px; }
-  .signal-bottom { left: 5%; }
   .section { padding: 85px 22px; }
   .section h2, .brief-section h2 { font-size: clamp(46px,14vw,67px); }
   .split-heading { grid-template-columns: 1fr; gap: 30px; }
@@ -462,6 +476,9 @@ footer { background: #080a09; color: white; padding: 75px max(5vw, calc((100vw -
   .demo-panel { padding: 27px 20px; min-height: auto; gap: 35px; }
   .workflow-stack { padding: 14px; }
   .workflow-step { grid-template-columns: 30px 1fr auto; padding: 0 11px; }
+  .demo-runner { align-items: stretch; flex-direction: column; }
+  .demo-actions { display: grid; grid-template-columns: 1fr auto; }
+  .demo-actions button { min-height: 42px; }
   .process-section { grid-template-columns: 1fr; }
   .process-intro { position: static; }
   .process-list li { grid-template-columns: 45px 1fr; min-height: 155px; }
