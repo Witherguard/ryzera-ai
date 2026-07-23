@@ -1,0 +1,218 @@
+const SUPABASE_ENDPOINT = "https://bqaggvqegjcusrzrhauv.supabase.co/rest/v1/automation_requests";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_38bUxZRHcKuyeiX48kUEaw_PfrFsCxn";
+
+const demos = {
+  "home-services": {
+    business: "Hill Country HomeWorks · fictional demonstration",
+    title: "A quote request that never gets lost",
+    story: "A customer submits a project request. The workflow validates the details, records one clean lead, confirms receipt, alerts the owner, and creates a follow-up task.",
+    steps: ["Validate request", "Organize lead", "Alert owner", "Confirm receipt"],
+    metric: "One organized record",
+    guardrail: "No automatic price quote or guaranteed schedule.",
+  },
+  restaurant: {
+    business: "Cedar & Stone Kitchen · fictional demonstration",
+    title: "Approved answers, reservations routed right",
+    story: "Guests get accurate hours, menu guidance, parking details, and approved links for reservations or catering. Unknown questions go to staff.",
+    steps: ["Understand question", "Use approved info", "Route request", "Offer handoff"],
+    metric: "Faster guest answers",
+    guardrail: "No allergy guarantees or invented table availability.",
+  },
+  salon: {
+    business: "Juniper Salon Studio · fictional demonstration",
+    title: "From service question to booking path",
+    story: "Customers can explore services, starting prices, timing, and policies, then move into the salon’s existing booking flow or ask staff for help.",
+    steps: ["Answer FAQ", "Set expectations", "Share booking link", "Hand off safely"],
+    metric: "Less back-and-forth",
+    guardrail: "No medical advice or unverified availability.",
+  },
+};
+
+const menuButton = document.querySelector(".menu-toggle");
+const siteNav = document.querySelector("#site-nav");
+
+function closeMenu() {
+  siteNav.classList.remove("is-open");
+  menuButton.setAttribute("aria-expanded", "false");
+  menuButton.querySelector("span").textContent = "Menu";
+}
+
+menuButton.addEventListener("click", () => {
+  const opening = !siteNav.classList.contains("is-open");
+  siteNav.classList.toggle("is-open", opening);
+  menuButton.setAttribute("aria-expanded", String(opening));
+  menuButton.querySelector("span").textContent = opening ? "Close" : "Menu";
+});
+
+siteNav.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+
+const demoButtons = document.querySelectorAll("[data-demo]");
+const demoBusiness = document.querySelector("[data-demo-business]");
+const demoTitle = document.querySelector("[data-demo-title]");
+const demoStory = document.querySelector("[data-demo-story]");
+const demoMetric = document.querySelector("[data-demo-metric]");
+const demoGuardrail = document.querySelector("[data-demo-guardrail]");
+const demoSteps = document.querySelector("[data-demo-steps]");
+
+function selectDemo(id) {
+  const demo = demos[id];
+  if (!demo) return;
+
+  demoButtons.forEach((button) => {
+    const active = button.dataset.demo === id;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+
+  demoBusiness.textContent = demo.business;
+  demoTitle.textContent = demo.title;
+  demoStory.textContent = demo.story;
+  demoMetric.textContent = demo.metric;
+  demoGuardrail.textContent = demo.guardrail;
+
+  const stepNodes = demo.steps.map((step, index) => {
+    const row = document.createElement("div");
+    row.className = "workflow-step";
+
+    const number = document.createElement("span");
+    number.textContent = String(index + 1).padStart(2, "0");
+
+    const label = document.createElement("b");
+    label.textContent = step;
+
+    const marker = document.createElement("i");
+    marker.setAttribute("aria-hidden", "true");
+    marker.textContent = index === demo.steps.length - 1 ? "✓" : "↓";
+
+    row.append(number, label, marker);
+    return row;
+  });
+
+  demoSteps.replaceChildren(...stepNodes);
+}
+
+demoButtons.forEach((button) => {
+  button.addEventListener("click", () => selectDemo(button.dataset.demo));
+});
+
+const reviewForm = document.querySelector("#review-form");
+const formError = document.querySelector("#form-error");
+const formSuccess = document.querySelector("#form-success");
+const briefResult = document.querySelector("#brief-result");
+const briefCopy = document.querySelector("#brief-copy");
+const copyBriefButton = document.querySelector("#copy-brief");
+const submitButton = reviewForm.querySelector('button[type="submit"]');
+
+function field(formData, key, maxLength) {
+  const value = formData.get(key);
+  return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
+}
+
+function setFormState(state, message = "") {
+  const submitting = state === "submitting";
+  submitButton.disabled = submitting;
+  submitButton.firstChild.textContent = submitting ? "Sending securely... " : "Request my free review ";
+  formError.hidden = state !== "error";
+  formSuccess.hidden = state !== "success";
+  if (state === "error") formError.textContent = message;
+}
+
+reviewForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  formError.hidden = true;
+  formSuccess.hidden = true;
+
+  if (!reviewForm.reportValidity()) return;
+
+  const formData = new FormData(reviewForm);
+  if (field(formData, "website", 200)) {
+    setFormState("success");
+    reviewForm.reset();
+    return;
+  }
+
+  const submission = {
+    contact_name: field(formData, "contact_name", 120),
+    email: field(formData, "email", 254).toLowerCase(),
+    business_name: field(formData, "business", 160),
+    industry: field(formData, "industry", 100),
+    bottleneck: field(formData, "bottleneck", 2000),
+    weekly_inquiries: field(formData, "volume", 100),
+    source: "website",
+    status: "new",
+  };
+
+  const brief = [
+    "RYZERA AI AUTOMATION REVIEW BRIEF",
+    `Contact: ${submission.contact_name}`,
+    `Email: ${submission.email}`,
+    `Business: ${submission.business_name}`,
+    `Industry: ${submission.industry}`,
+    `Biggest bottleneck: ${submission.bottleneck}`,
+    `Weekly inquiries: ${submission.weekly_inquiries}`,
+    "",
+    "Requested next step: A practical, human-controlled automation review.",
+  ].join("\n");
+
+  setFormState("submitting");
+
+  try {
+    const response = await fetch(SUPABASE_ENDPOINT, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify(submission),
+    });
+
+    if (!response.ok) throw new Error(`Submission failed with status ${response.status}.`);
+
+    briefCopy.textContent = brief;
+    briefResult.hidden = false;
+    copyBriefButton.textContent = "Copy brief to clipboard";
+    setFormState("success");
+    reviewForm.reset();
+    briefResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  } catch (error) {
+    console.error("Ryzera AI form submission failed", error);
+    setFormState("error", "We could not save your request. Please check your connection and try again.");
+  }
+});
+
+copyBriefButton.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(briefCopy.textContent);
+    copyBriefButton.textContent = "Copied to clipboard ✓";
+  } catch {
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(briefCopy);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    copyBriefButton.textContent = "Brief selected — press Ctrl+C";
+  }
+});
+
+document.querySelector("#year").textContent = new Date().getFullYear();
+
+const revealTargets = document.querySelectorAll(
+  ".section-heading, .problem-card, .service-row, .demo-panel, .process-list li, .price-card, .trust-grid article, .about-copy, .faq-list, .brief-form"
+);
+
+if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  revealTargets.forEach((target) => target.classList.add("reveal-ready"));
+  const revealObserver = new IntersectionObserver(
+    (entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.12 }
+  );
+  revealTargets.forEach((target) => revealObserver.observe(target));
+}
