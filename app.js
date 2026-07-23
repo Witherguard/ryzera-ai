@@ -1,5 +1,5 @@
-const SUPABASE_ENDPOINT = "https://bqaggvqegjcusrzrhauv.supabase.co/rest/v1/automation_requests";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_38bUxZRHcKuyeiX48kUEaw_PfrFsCxn";
+const SUPABASE_ENDPOINT = "https://venqlrcxkxkejkmrbldk.supabase.co/rest/v1/automation_requests";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Mk8kA-Ny2EnL1eYR8khSbg_fhVLl97_";
 
 const demos = {
   "home-services": {
