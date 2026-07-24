@@ -86,27 +86,6 @@ The Supabase key used by the browser is a **publishable key**, not a secret serv
 | Data | Supabase REST | Secure storage for automation-review requests |
 | Hosting | GitHub Pages | Fast, low-cost static deployment |
 
-## Quick start
-
-There are no packages to install and no build command.
-
-### Option 1: Open directly
-
-Clone the repository and open `index.html` in a browser.
-
-```bash
-git clone https://github.com/Saad-WorkSpace/ryzera-ai.git
-cd ryzera-ai
-```
-
-### Option 2: Run a local static server
-
-```bash
-python -m http.server 8000
-```
-
-Then visit [http://localhost:8000](http://localhost:8000).
-
 ## Project structure
 
 ```text
